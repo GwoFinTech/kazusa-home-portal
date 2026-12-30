@@ -389,11 +389,11 @@ def _safe_env_items(values: list[str] | dict[str, str]) -> tuple[list[dict[str, 
     return safe, hidden
 
 
-def _tsummt_runtime_config() -> dict:
-    """Read tsummt's runtime metadata through the existing read-only Docker socket."""
+def _kurumi_runtime_config() -> dict:
+    """Read kurumi's runtime metadata through the existing read-only Docker socket."""
     try:
         client = docker.from_env()
-        container = client.containers.get("tsummt")
+        container = client.containers.get("kurumi-api")
         attrs = container.attrs
         env, hidden = _safe_env_items(attrs.get("Config", {}).get("Env", []))
         mounts = [
@@ -414,8 +414,8 @@ def _tsummt_runtime_config() -> dict:
             "mounts": mounts,
         }
     except Exception as exc:
-        logger.warning("Unable to inspect tsummt runtime config: %s", exc)
-        return {"available": False, "error": "tsummt_runtime_unavailable"}
+        logger.warning("Unable to inspect kurumi runtime config: %s", exc)
+        return {"available": False, "error": "kurumi_runtime_unavailable"}
 
 
 @app.get("/api/admin/system-environment")
@@ -426,7 +426,7 @@ def admin_system_environment(request: Request):
     portal_env, portal_hidden = _safe_env_items(dict(os.environ))
     return JSONResponse({
         "portal": {"environment": portal_env, "hidden_count": portal_hidden},
-        "tsummt": _tsummt_runtime_config(),
+        "kurumi": _kurumi_runtime_config(),
         "policy": {"hidden": "token、secret、password、private key 等敏感变量不会返回"},
     }, headers={"Cache-Control": "private, no-store"})
 

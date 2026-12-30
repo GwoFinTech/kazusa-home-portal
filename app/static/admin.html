@@ -496,19 +496,19 @@ async function loadEnvironment() {
   if (!r.ok) { showMsg(t('env.loadFailed'), false); return; }
   const data = await r.json();
   const portal = data.portal || {};
-  const tsummt = data.tsummt || {};
+  const kurumi = data.kurumi || {};
   let html = '<div class="env-grid">';
   html += envCard('kazusa-home-portal', portal.environment, portal.hidden_count, t('env.currentContainer'));
-  if (tsummt.available) {
-    const c = tsummt.container || {};
-    html += envCard('tsummt', tsummt.environment, tsummt.hidden_count, `${c.status || 'unknown'} · ${c.image || c.name || ''}`);
+  if (kurumi.available) {
+    const c = kurumi.container || {};
+    html += envCard('kurumi', kurumi.environment, kurumi.hidden_count, `${c.status || 'unknown'} · ${c.image || c.name || ''}`);
   } else {
-    html += `<div class="env-card"><div class="env-card-header"><h3>tsummt</h3></div><p class="env-empty">${t('env.unavailable')}</p></div>`;
+    html += `<div class="env-card"><div class="env-card-header"><h3>kurumi</h3></div><p class="env-empty">${t('env.unavailable')}</p></div>`;
   }
   html += '</div>';
-  if (tsummt.available) {
-    const c = tsummt.container || {};
-    const mounts = tsummt.mounts || [];
+  if (kurumi.available) {
+    const c = kurumi.container || {};
+    const mounts = kurumi.mounts || [];
     html += `<div class="env-detail"><h2>${t('env.runInfo')}</h2><div class="table-wrap"><table><tbody>
       <tr><td>${t('env.container')}</td><td>${esc(c.name)}</td></tr><tr><td>${t('env.image')}</td><td><code>${esc(c.image)}</code></td></tr>
       <tr><td>${t('env.status')}</td><td>${esc(c.status)} · ${t('env.restarts', { n: esc(String(c.restart_count ?? 0)) })}</td></tr>
